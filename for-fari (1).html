@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>For Fari 🎄</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:radial-gradient(ellipse at top,#1b2a4a,#0a1020 70%);color:#fff;font-family:Georgia,'Times New Roman',serif;overflow-x:hidden;text-align:center}
+.snow{position:fixed;inset:0;pointer-events:none;z-index:0}
+.snow i{position:absolute;top:-10px;width:6px;height:6px;border-radius:50%;background:#fff;opacity:.7;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(105vh)}}
+main{position:relative;z-index:1;min-height:100%;padding:24px 12px 40px}
+h1{font-size:1.5rem;font-weight:normal;margin-bottom:6px}
+.hint{opacity:.8;font-style:italic;margin-bottom:14px}
+.tree{position:relative;width:min(340px,92vw);aspect-ratio:340/430;margin:0 auto}
+.tier{position:absolute;left:50%;transform:translateX(-50%);background:linear-gradient(#1f7a3f,#125c2d);clip-path:polygon(50% 0,100% 100%,0 100%)}
+.t1{top:0;width:50%;height:42%}
+.t2{top:22%;width:75%;height:42%}
+.t3{top:44%;width:100%;height:50%}
+.trunk{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:14%;height:8%;background:#5a3a1e}
+.star{position:absolute;top:-4%;left:50%;transform:translateX(-50%);font-size:2rem;filter:drop-shadow(0 0 10px gold);animation:tw 2s infinite alternate}
+@keyframes tw{to{filter:drop-shadow(0 0 20px gold);transform:translateX(-50%) scale(1.15)}}
+.orn{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:0;color:#fff;font:bold 11px Georgia,serif;cursor:pointer;box-shadow:inset -3px -3px 6px rgba(0,0,0,.35),0 0 8px rgba(255,255,255,.3);transition:transform .2s;z-index:2}
+.orn:hover{transform:scale(1.25)}
+.orn.done{opacity:.45;box-shadow:none}
+.orn:not(.done){animation:pulse 2s infinite}
+@keyframes pulse{50%{box-shadow:inset -3px -3px 6px rgba(0,0,0,.35),0 0 14px #fff}}
+.gift{position:relative;display:block;margin:-6px auto 0;font-size:4rem;background:none;border:0;cursor:pointer;z-index:2;transition:transform .3s}
+.gift.locked{filter:grayscale(.8) brightness(.6);cursor:not-allowed}
+.gift:not(.locked){animation:bounce 1.2s infinite}
+@keyframes bounce{50%{transform:translateY(-10px) scale(1.08)}}
+.count{opacity:.7;margin-top:6px;font-size:.9rem}
+.overlay{position:fixed;inset:0;background:rgba(5,8,18,.88);display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
+.overlay.show{display:flex}
+.card{background:#fdf6e9;color:#3a2a1a;max-width:560px;width:100%;max-height:88vh;overflow-y:auto;border-radius:14px;padding:26px 22px;text-align:left;line-height:1.65;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+.card h2{font-weight:normal;margin-bottom:10px;color:#a3202f}
+.card p{white-space:pre-line}
+button.btn{margin-top:18px;padding:10px 22px;border:0;border-radius:24px;background:#a3202f;color:#fff;font:1rem Georgia,serif;cursor:pointer}
+button.btn.alt{background:#2a6b3c}
+.center{text-align:center}
+.q{font-size:1.4rem;margin:10px 0 4px;color:#a3202f}
+.row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;position:relative;min-height:60px}
+.conf{position:fixed;top:-20px;font-size:1.6rem;animation:fall linear forwards;z-index:20;pointer-events:none}
+</style>
+</head>
+<body>
+<div class="snow" id="snow"></div>
+<main>
+  <h1>Merry Christmas, Fari 🎄</h1>
+  <p class="hint">Click on each ornament on the tree</p>
+  <div class="tree" id="tree">
+    <div class="star">⭐</div>
+    <div class="tier t1"></div><div class="tier t2"></div><div class="tier t3"></div>
+    <div class="trunk"></div>
+  </div>
+  <button class="gift locked" id="gift" aria-label="Gift">🎁</button>
+  <p class="count" id="count"></p>
+</main>
+
+<div class="overlay show" id="intro"><div class="card">
+  <h2>Hey my beautiful baby 💌</h2>
+  <p>First off, I wanna say merry christmas and I love you.
+
+I made you something. Every ornament on the tree is a day since I met you, and what I remember from it. Open them all, then there’s one last gift waiting under the tree.</p>
+  <div class="center"><button class="btn" id="start">Let’s go 🎄</button></div>
+</div></div>
+
+<div class="overlay" id="modal"><div class="card">
+  <h2 id="mTitle"></h2><p id="mText"></p>
+  <div class="center"><button class="btn" id="mClose">Close</button></div>
+</div></div>
+
+<div class="overlay" id="final"><div class="card center">
+  <h2 id="fTitle">🎁</h2>
+  <p id="fText">Faridah Oluwatoyosi Oreluwa Lawal,</p>
+  <div class="q" id="fQ">will you be my girlfriend? 💕</div>
+  <div class="row" id="row">
+    <button class="btn alt" id="yes">Yes 💖</button>
+    <button class="btn" id="no">No</button>
+  </div>
+</div></div>
+
+<script>
+// ✏️ EDIT HERE: add/replace text for the days. Keys are the day of December.
+const DAYS = {
+4:`I met such a beautiful girl named Faridah. She only told me Fari but she was literally the biggest sweetheart. My first impression was just wow, who is that, and I remember being so nervous opening that door for her because I was like "damn, she looks so damn good". On top of being incredibly pretty, she was so sweet. When she got in the car she sat on me and it was the best ice breaker ever. We got to Oistins and her friend Liv gave me that little push to ask if I was interested, and ever since then I just didn’t want to stop talking. Then we shared a kiss and I’ve never felt instant chemistry like that with someone before. The rest of the night was amazing and after talking to this girl I knew something was different.`,
+5:`This day started coming from the last day. We kinda got a little intimate lol, which was new to me because I’ve never felt that easy for someone before. We texted when we got home and I remember being so excited any time I saw a new message. To make it better, she was sending me her outfit for Zouk that night and I still couldn’t believe how sexy this girl was. Then she made a comment while at Zouk saying she’s already spoken for and that got me really excited. We texted when she was home and we were adamant on seeing each other at least one more time before she left.`,
+6:`I had plans to go out with some other friends but I told myself I really wanted to see this girl again, so I cancelled those plans and saw her. When she got in the car, instantly I got butterflies and I was so happy. The night started with just us hugging, then we took a walk on the beach. We sat on the steps by the hotel and talked and we connected so much. Next, we went by a boat and things got buzzy, we had sex, and I’ve never felt so comfortable with someone like that before that night. Everything just felt right with her, there was no regret, I could just tell I really like this girl and she’s so fucking sexy. Everything about her was just doing it for me. Then after is when I fell in love with this girl. We talked for hours about so many things, like our love for Princess and the Frog and our views on a lot of different things, and all I could think was how intelligent this girl is. That night I felt things shift.`,
+7:`We texted the whole day and we were realising that wow, what’s going on between us is deep and beyond what we initially expected. We made plans to see each other that night because Fari found a way we’d still be able to. Unfortunately things didn’t go as planned and we didn’t get to see each other, but it just made me more excited for the next day. She also put me on her spam and I instantly started stalking.`,
+8:`As per usual we texted the whole day and we ended up seeing each other. Fari being the sweetheart she is booked an Uber for me. At first she was a bit annoyed because there was a mix up 😂, but it all ended up working out.`,
+9:`I arrived in the Uber at Nana’s house and I was so happy to see her. That entire night we talked, kissed and got to know each other on a deeper level. I opened up a little and told her I’ve never been so at peace in my life. It truly is a great feeling. She opened up to me as well which I really appreciated. I left at 7am because we decided we’d go on a date, so I took a quick nap when I got home. Unfortunately Fari had disappointing news from her job, but I want her to know she’s literally a boss and not to let something like that make her forget it. We hung out in the afternoon. I got to W Plaza, she joined me and we watched Hunger Games. It was so cute to see her nerd out. After the movie we sat in W Plaza and had a serious convo about where we stand, we both felt the same, and we decided to be exclusive that day (it’s not a situationship: in Kayda voice). And Fari being the usual sweetheart got me an Uber home. She gave me all of her social media that day including Snapchat and WhatsApp.`,
+10:`We texted more and were happy we were on the same page. We talked about how great the night was, then on WhatsApp we started being all cute with each other lol. We made plans to spend the night together. Fari got me an Uber and I got to see her.`,
+11:`I arrived and as usual I was happy to see her. This night was so special, she gave me a croc charm and a dolphin. She’s just so cuteeee. We got to talking and realized how serious this is and that we’re really into each other. Then I told her I love her and I was scared for a sec, then she said it back and I’ve literally never been so excited. I was all hers and we got to making out and it was so spicy. Then she did something unexpected and wow, it was the best I’ve ever received, I really can’t let go of her lmao. The rest of the night we were in each other’s space, just happy to spend her last moments in Barbados together. Later that night she got on a plane back to London and I was so sad :(`,
+12:`She landed back home and when I tell you we texted the whole day 😭. Me and this girl couldn’t leave each other alone at all and I loved it lmao. We talked about how much we love and miss each other and can’t wait to see each other again. We completely locked in.`,
+13:`Again we texted but unfortunately I had to study for an exam. While studying she did the sweetest thing and sent pics and vids of herself. This girl is so mf fineeeee. I stare at those photos all day long up to THIS day. She really is a catch I’m telling you. The Fari media made my night lmao.`,
+14:`We started to learn more about each other. I learned about her background and where she’s from. It was also the first time she felt comfortable sending voice notes, which I know she was waiting on doing lmao.`,
+15:`I had an exam the very next day once again. This day we first started talking about how we should try phone sex. We talked about how the sex was and everything and it was just a fun night of convo. This was the beginning of her staying up late for me 🥲`,
+16:`The day of my final exam and the day I knew I’d be free and finally able to dedicate all of my time to her. I remember texting her as much as possible when I was finished, then I went in the library away from my friends just to text her. Then I got home and we were so happy to talk without worrying about exams. I sent her some pics and vids of myself and she was hyping me up and made me feel so hyped. She’s really the sweetest. Then we decided to call for the first time but I fell asleep by accident. When I woke up I felt so bad because she seemed so uninterested in talking. She clearly was mad at me but I knew I had to fix it, so I still called her and the call ended up being amazing. It was so cute finally seeing her in her natural state. She’s so naturally beautiful.`,
+17:`This day was so funny. Fari went out with her friends and got a lil tipsy. This girl sent me so many messages about how much she loves me and misses me and I was laughing but also like aww this is so sweet. I went to watch Doomsday and texted my bbg for a lil, but we didn’t get to talk much unfortunately 🫠. But she did send me some spicy photos and lawd have mercy 😩`,
+18:`This whole night leading into the morning we were just horny and it was kinda funny lmao. But we did get to FaceTime before she went to the movies and it was so cute watching her get ready. She’s so pretty, and watching her decide on outfits and even giving me a mini vlog on Snapchat had me smiling so big. Then I had a dinner so I didn’t get to text much, but I did take some photos for her!!`,
+19:`She replied to the pics I sent and I love how she compliments me I swearrr. I had to leave home but while I was out we were texting and "beefing" and I love our dynamic lmao. We were going back and forth and I was just laughing. Then she started singing songs, this girl be so bored sometimes I swear 😭 Then I got home and we FaceTimed.`,
+20:`This led into this day and I think I’ve never been so vulnerable with someone. I opened up so much to her and voiced all of our concerns and how much we really wanna make sure this works. I realized I’m genuinely obsessed with this girl and she really is for me. To make it better, when I woke up she sent the most beautiful message to reassure me, and she really doesn’t realise how much she means. We then called and watched Avatar and the first 3 episodes were amazing. I felt extra special watching it with her because it’s like her favorite show. Then we stayed up on the phone until she fell asleep because she had work the next morning. Things did get spicy on the call and we really realised that damn, we are crazy into each other 😂`,
+21:`We didn’t get to talk much since she had work and I was out, but she definitely deserved that rest. She always breaks her rest just to talk to me and I hope she knows how much I appreciate it. Later in the night when she woke up, we talked and ended up FaceTiming. I love how we communicate. She reassured me about something I didn’t even realise I do and it was so sweet that she just wanted to put my mind at ease. We then talked about politics, religion etc. and it was great to talk about our views on these things. We also talked about when she comes to Barbados, all the things we wanna do and try, and this night just made me even more excited to see her.`,
+22:`This day was probably the day we talked the least and I missed her so much. We both got home and knocked out 😭. But despite that, I was able to tell some of my friends about her and they were really happy to see how happy I am.`,
+23:`She had work and I had a couple of things to do, but when we were both free we stayed on the phone for hours. It’s so cute how we are and how we just get along and vibe. We were just having fun and laughing. We got intimate over the phone and I was really glad she communicated with me how she felt about some stuff, because that’s what it’s about. But the time spent on the phone was so nice. Like how can someone be so beautiful and so funny?? That’s unfair. Then she’s just downing her McDonald’s and I’m crying 😭😭`,
+24:`Fari was taking out her hair for the entire day and I watched her struggle a bit, which was cute and funny. It was my first time seeing her doing it and it was interesting to say the least 😭. Then while on the call we spoke about both of our families and I’m so glad to see her so vulnerable with me. I told her a bit about my past and I can tell you that I’m more than in love with this girl.`
+};
+
+const COLORS=['#d62839','#f4b942','#3a86ff','#c77dff','#ff7aa2','#2ec4b6'];
+const tree=document.getElementById('tree'), gift=document.getElementById('gift');
+const days=Object.keys(DAYS).map(Number).sort((a,b)=>a-b);
+const opened=new Set();
+const $=id=>document.getElementById(id);
+
+// snow
+for(let i=0;i<40;i++){const s=document.createElement('i');s.style.left=Math.random()*100+'%';s.style.animationDuration=(6+Math.random()*8)+'s';s.style.animationDelay=(-Math.random()*10)+'s';s.style.opacity=.3+Math.random()*.6;$('snow').appendChild(s)}
+
+// place ornaments in rows 1,2,3,... inside the tree triangle
+let idx=0,row=0;
+while(idx<days.length){
+  const n=row+1, y=24+row*11.5, half=(y-6)*0.42;
+  for(let k=0;k<n&&idx<days.length;k++){
+    const x=n===1?50:50-half+(2*half)*k/(n-1);
+    const d=days[idx], b=document.createElement('button');
+    b.className='orn'; b.textContent=d; b.style.left=x+'%'; b.style.top=y+'%';
+    b.style.background=COLORS[idx%COLORS.length]; b.setAttribute('aria-label','December '+d);
+    b.onclick=()=>show(d,b); tree.appendChild(b); idx++;
+  }
+  row++;
+}
+
+function update(){
+  const left=days.length-opened.size;
+  $('count').textContent=left?`${left} ornament${left>1?'s':''} left to open`:'All opened… now open the gift 🎁';
+  gift.classList.toggle('locked',left>0);
+}
+function show(d,b){
+  $('mTitle').textContent=d+(d%10===1&&d!==11?'st':d%10===2&&d!==12?'nd':d%10===3&&d!==13?'rd':'th')+' of December';
+  $('mText').textContent=DAYS[d]||'Still writing this one… 💌';
+  $('modal').classList.add('show'); opened.add(d); b.classList.add('done'); update();
+}
+$('mClose').onclick=()=>$('modal').classList.remove('show');
+$('start').onclick=()=>$('intro').classList.remove('show');
+gift.onclick=()=>{
+  if(gift.classList.contains('locked')){$('count').textContent='Open every ornament first 😉';return}
+  $('final').classList.add('show');
+};
+
+// the "No" button runs away
+const no=$('no');
+function dodge(){const r=$('row').getBoundingClientRect();no.style.position='absolute';no.style.left=Math.random()*(r.width-70)+'px';no.style.top=(Math.random()*60-10)+'px'}
+no.addEventListener('mouseover',dodge);no.addEventListener('touchstart',e=>{e.preventDefault();dodge()});no.onclick=dodge;
+
+$('yes').onclick=()=>{
+  $('fTitle').textContent='She said yes!! 🥹';
+  $('fText').textContent='';
+  $('fQ').textContent='I love you so much, baby. Merry Christmas 💖🎄';
+  $('row').style.display='none';
+  const em=['💖','🎄','✨','❤️','🎁','⭐'];
+  for(let i=0;i<60;i++){const c=document.createElement('div');c.className='conf';c.textContent=em[i%em.length];c.style.left=Math.random()*100+'%';c.style.animationDuration=(2+Math.random()*3)+'s';c.style.animationDelay=Math.random()*2+'s';document.body.appendChild(c)}
+};
+update();
+</script>
+</body>
+</html>
